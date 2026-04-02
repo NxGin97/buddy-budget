@@ -1,11 +1,11 @@
 import { AuthProvider, useAuth } from "@/src/context/AuthContext";
+import { BudgetProvider } from "@/src/context/BudgetContext";
 import { Stack } from "expo-router";
 import { ActivityIndicator, View } from "react-native";
 
 function RootNavigator() {
-  const { user, isLoading } = useAuth();
+  const { currentUser, isLoading } = useAuth();
 
-  //if isLoading is true,
   if (isLoading) {
     return (
       <View
@@ -20,16 +20,17 @@ function RootNavigator() {
     );
   }
 
-  //if isLoading is false, auth if user is null. if user exists, navigate to (app). must use !!user to get a boolean. 
   return (
     <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Protected guard={!user}>
+      <Stack.Protected guard={!currentUser}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
 
 
-      <Stack.Protected guard={!!user}>
-        <Stack.Screen name="(app)" />
+      <Stack.Protected guard={!!currentUser}>
+        <BudgetProvider>
+          <Stack.Screen name="(app)" />
+        </BudgetProvider>
       </Stack.Protected>
     </Stack>
   );
@@ -38,7 +39,7 @@ function RootNavigator() {
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <RootNavigator />
+        <RootNavigator />
     </AuthProvider>
   );
 }
