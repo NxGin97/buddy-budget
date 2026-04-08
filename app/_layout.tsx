@@ -4,9 +4,9 @@ import { Stack } from "expo-router";
 import { ActivityIndicator, View } from "react-native";
 
 function RootNavigator() {
-  const { currentUser, isLoading } = useAuth();
+  const { currentUser, loading } = useAuth();
 
-  if (isLoading) {
+    if (loading) {
     return (
       <View
         style={{
@@ -28,9 +28,7 @@ function RootNavigator() {
 
 
       <Stack.Protected guard={!!currentUser}>
-        <BudgetProvider>
           <Stack.Screen name="(app)" />
-        </BudgetProvider>
       </Stack.Protected>
     </Stack>
   );

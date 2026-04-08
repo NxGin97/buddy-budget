@@ -31,7 +31,7 @@ import {
 import { useAuth } from './AuthContext';
 
 interface BudgetContextType {
-  currentUser: User | null;
+  currentUser: User;
   users: User[];
   expenses: Expense[];
   sharedAccounts: SharedAccount[];
@@ -65,16 +65,9 @@ interface BudgetContextType {
 const BudgetContext = createContext<BudgetContextType | undefined>(undefined);
 
 export function BudgetProvider({ children }: { children: ReactNode }) {
-  const { currentUser: authUser, username } = useAuth();
-  const currentBudgetUser: User | null =
-  authUser && username
-    ? {
-        id: authUser.uid,
-        name: authUser.displayName || "You",
-        username: username
-      }
-    : null;
-  const [users, setUsers] = useState<User[]>([]);
+  const { currentUser: authUser } = useAuth();
+  const [currentBudgetUser] = useState<User>({ id: 'user1', name: 'You' });
+  const [users, setUsers] = useState<User[]>([currentBudgetUser]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [sharedAccounts, setSharedAccounts] = useState<SharedAccount[]>([]);
   const [categoryBudgets, setCategoryBudgetsState] = useState<CategoryBudget[]>([]);
@@ -85,14 +78,10 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   const [incomeEntries, setIncomeEntries] = useState<IncomeEntry[]>([]);
   const [budgetGroupId, setBudgetGroupId] = useState<string | null>(null);
 
-  useEffect(() => {
-  if (currentBudgetUser) {
-    setUsers([currentBudgetUser]);
-  }
-}, [currentBudgetUser]);
+  // Get the current user ID (use Firebase auth user if available, otherwise use mock)
+  const userId = authUser?.uid || 'user1';
 
-  const userId = authUser?.uid;
-
+  // Load budget group ID for current user
   useEffect(() => {
     if (!authUser) return;
 
@@ -108,14 +97,13 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
 
           // Load shared users
           if (userData.sharedWith && userData.sharedWith.length > 0) {
-            const sharedUsers: User[] = currentBudgetUser ? [currentBudgetUser]: [];
+            const sharedUsers: User[] = [currentBudgetUser];
             for (const sharedUserId of userData.sharedWith) {
               const sharedUserDoc = await getDoc(doc(db, 'users', sharedUserId));
               if (sharedUserDoc.exists()) {
                 sharedUsers.push({
                   id: sharedUserId,
-                  name: sharedUserDoc.data().name || 'User',
-                  username: sharedUserDoc.data(). username
+                  name: sharedUserDoc.data().username || 'User'
                 });
               }
             }
